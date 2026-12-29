@@ -738,6 +738,7 @@ configurations.matching { it.name.endsWith("CompileClasspath") || it.name.endsWi
 
 dependencies {
     api(project(":api"))
+    implementation(libs.even.devices) // Even G2 glasses, Apache-2.0
     implementation(libs.androidx.work.runtime)
     lintChecks(project(":lint-rules"))
     coreLibraryDesugaring(libs.desugar.jdk.libs.nio)

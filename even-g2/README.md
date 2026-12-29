@@ -1,16 +1,34 @@
 # AnkiDroid on Even Realities G2
 
-Review due cards on G2 glasses. AnkiDroid stays in charge of the collection and scheduling; this
-Even Hub plugin is the screen and the buttons.
+Review due cards on G2 glasses. AnkiDroid stays in charge of the collection and scheduling.
+There are two ways to connect; both are under **Settings → Advanced → Even G2 glasses**.
+
+## Bluetooth (no plugin, no Even app)
+
+AnkiDroid drives the glasses with Even's [Enterprise SDK](https://hub.evenrealities.com/docs/enterprise).
+
+1. Update the glasses to firmware 2.5.0 or later with the Even Realities app.
+2. In the developer portal, open **Enterprise** and accept the license terms. Add your glasses'
+   serial number with the app ID `com.ichi2.anki.debug` (the ID of the debug build), then download
+   the license file. **A license can't be moved to another app ID or returned**, so check both.
+   The three free licenses are for development and testing; production use needs Even's agreement.
+3. Copy the file to the phone. In AnkiDroid, choose **Import Enterprise SDK license file**.
+4. Disconnect or force-stop the Even Realities app, then choose **Connect over Bluetooth**.
+
+Never commit the license file. Controls are the same as below.
+
+## Even app plugin (no license file)
+
+This folder is an Even Hub plugin which reaches AnkiDroid over the loopback address.
 
 ```
 G2 glasses <-- Bluetooth --> Even Realities app (this plugin) <-- 127.0.0.1:47823 --> AnkiDroid
 ```
 
-## Set up
+### Set up
 
 1. Install a build of AnkiDroid from this branch (the `Even G2` GitHub workflow produces an APK).
-2. In AnkiDroid: **Settings → Advanced → Even G2 glasses → Start**. Note the pairing code.
+2. In AnkiDroid choose **Start Even app plugin mode**. Note the pairing code.
 3. On a computer with Node 22.6 or later, on the same Wi-Fi as the phone:
    ```sh
    cd even-g2
@@ -41,7 +59,7 @@ in the Even Hub portal. Change `package_id` in `app.json` if it is taken.
 - Deck options with custom scheduling JavaScript are not applied.
 - Choosing a deck on the glasses also selects it in AnkiDroid.
 - Reviews are not synced automatically; sync from AnkiDroid afterwards.
-- Android may suspend the Even app's WebView in the background. Test with the phone locked.
+- Plugin mode: Android may suspend the Even app's WebView in the background. Test with the phone locked.
 
 ## Security
 
