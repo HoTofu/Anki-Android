@@ -1,4 +1,5 @@
 [versions]
+evenDevices = "0.1.0-beta.18"
 compileSdk = "37"
 compileSdkMinor = "1"
 
@@ -141,6 +142,7 @@ triplet = "4.1.1"
 turbine = "1.2.1"
 
 [libraries]
+even-devices = { module = "com.evenrealities.devices:even-devices-native-android", version.ref = "evenDevices" }
 acra-limiter = { module = "ch.acra:acra-limiter", version.ref = "acra" }
 acra-toast = { module = "ch.acra:acra-toast", version.ref = "acra" }
 acra-dialog = { module = "ch.acra:acra-dialog", version.ref = "acra" }

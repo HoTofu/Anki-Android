@@ -18,6 +18,8 @@ import com.ichi2.anki.MetaDB
 import com.ichi2.anki.R
 import com.ichi2.anki.common.storage.CollectionHelper
 import com.ichi2.anki.compat.CompatHelper
+import com.ichi2.anki.evenglasses.EnterpriseGlassesService
+import com.ichi2.anki.evenglasses.EnterpriseLicenseStore
 import com.ichi2.anki.evenglasses.showGlassesSettingsDialog
 import com.ichi2.anki.exception.StorageAccessException
 import com.ichi2.anki.launchCatchingTask
@@ -34,6 +36,38 @@ import timber.log.Timber
 import java.io.File
 
 class AdvancedSettingsFragment : SettingsFragment() {
+    private val pickGlassesLicense =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@registerForActivityResult
+            val message =
+                try {
+                    EnterpriseLicenseStore.import(requireContext(), uri)
+                    R.string.even_glasses_license_imported
+                } catch (e: Exception) {
+                    Timber.w(e, "Could not import the glasses license")
+                    R.string.even_glasses_license_invalid
+                }
+            showSnackbar(message)
+        }
+
+    private val requestGlassesPermissions =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+            if (results.values.all { it }) {
+                EnterpriseGlassesService.start(requireContext())
+            } else {
+                showSnackbar(R.string.even_glasses_permission_denied)
+            }
+        }
+
+    private fun startGlassesOverBluetooth() {
+        val missing = EnterpriseGlassesService.missingPermissions(requireContext())
+        if (missing.isEmpty()) {
+            EnterpriseGlassesService.start(requireContext())
+        } else {
+            requestGlassesPermissions.launch(missing.toTypedArray())
+        }
+    }
+
     override val preferenceResource: Int
         get() = R.xml.preferences_advanced
     override val analyticsScreenNameConstant: String
@@ -163,7 +197,11 @@ class AdvancedSettingsFragment : SettingsFragment() {
 
         // Review on Even G2 smart glasses
         requirePreference<Preference>(R.string.pref_even_glasses_key).setOnPreferenceClickListener {
-            showGlassesSettingsDialog(requireContext())
+            showGlassesSettingsDialog(
+                requireContext(),
+                startBluetooth = ::startGlassesOverBluetooth,
+                importLicense = { pickGlassesLicense.launch(arrayOf("*/*")) },
+            )
             true
         }
 
