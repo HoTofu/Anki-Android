@@ -88,6 +88,10 @@
                 android:summary="@string/thirdparty_apps_summary"
                 android:title="@string/thirdparty_apps_title">
             </Preference>
+            <Preference
+                android:key="@string/pref_even_glasses_key"
+                android:summary="@string/even_glasses_summary"
+                android:title="@string/even_glasses_title"/>
         </PreferenceCategory>
     <SwitchPreferenceCompat
         android:defaultValue="false"

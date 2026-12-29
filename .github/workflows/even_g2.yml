@@ -1,0 +1,49 @@
+# Builds and tests the Even Realities G2 review feature, and publishes the APK and plugin.
+name: Even G2
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [even-g2-reviews]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: "jetbrains"
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - name: Unit tests
+        run: ./gradlew :AnkiDroid:testPlayDebugUnitTest --tests 'com.ichi2.anki.evenglasses.*' --daemon
+      - name: Build APK
+        run: ./gradlew :AnkiDroid:assembleFullDebug --daemon
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ankidroid-even-g2-apk
+          path: AnkiDroid/build/outputs/apk/full/debug/*.apk
+
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: even-g2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run pack
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ankidroid-even-g2-plugin
+          path: even-g2/ankidroid-g2.ehpk

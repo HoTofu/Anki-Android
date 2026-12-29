@@ -18,6 +18,7 @@ import com.ichi2.anki.MetaDB
 import com.ichi2.anki.R
 import com.ichi2.anki.common.storage.CollectionHelper
 import com.ichi2.anki.compat.CompatHelper
+import com.ichi2.anki.evenglasses.showGlassesSettingsDialog
 import com.ichi2.anki.exception.StorageAccessException
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.provider.CardContentProvider
@@ -158,6 +159,12 @@ class AdvancedSettingsFragment : SettingsFragment() {
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED
                 }
             requireActivity().packageManager.setComponentEnabledSetting(providerName, state, PackageManager.DONT_KILL_APP)
+        }
+
+        // Review on Even G2 smart glasses
+        requirePreference<Preference>(R.string.pref_even_glasses_key).setOnPreferenceClickListener {
+            showGlassesSettingsDialog(requireContext())
+            true
         }
 
         setupNewStudyScreenSettings()
