@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AnkiDroid G2</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 16px; }
+      input, button { font-size: 1.1rem; padding: 8px; }
+      input { text-transform: uppercase; width: 10em; }
+      pre { background: #111; color: #5f5; padding: 12px; white-space: pre-wrap; min-height: 12em; }
+    </style>
+  </head>
+  <body>
+    <h1>AnkiDroid G2</h1>
+    <ol>
+      <li>In AnkiDroid: Settings → Advanced → Even G2 glasses → Start.</li>
+      <li>Enter the pairing code shown there.</li>
+    </ol>
+    <form id="pairing">
+      <input id="code" autocomplete="off" autocapitalize="characters" placeholder="Pairing code" />
+      <button>Connect</button>
+    </form>
+    <h2>On the glasses</h2>
+    <pre id="mirror">Waiting for the Even app…</pre>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

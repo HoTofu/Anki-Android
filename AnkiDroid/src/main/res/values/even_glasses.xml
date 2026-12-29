@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ SPDX-License-Identifier: GPL-3.0-or-later
+  -->
+<resources>
+    <string name="even_glasses_title" translatable="false" maxLength="41">Even G2 glasses</string>
+    <string name="even_glasses_summary" translatable="false">Review due cards on Even Realities G2</string>
+    <string name="even_glasses_running" translatable="false">Glasses review is on. Open the AnkiDroid plugin in the Even Realities app.</string>
+    <string name="even_glasses_stopped" translatable="false">Glasses review is off.</string>
+    <string name="even_glasses_pairing_code" translatable="false">Pairing code: %s</string>
+    <string name="even_glasses_start" translatable="false">Start</string>
+    <string name="even_glasses_stop" translatable="false">Stop</string>
+    <string name="even_glasses_notification" translatable="false">Ready to review on your glasses</string>
+    <string name="even_glasses_start_failed" translatable="false">Could not start glasses review: the port is in use</string>
+</resources>
