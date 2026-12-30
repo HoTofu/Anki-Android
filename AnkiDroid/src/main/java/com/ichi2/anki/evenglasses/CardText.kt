@@ -11,7 +11,11 @@ object CardText {
     private val AUDIO = Regex("\\[anki:play:[qa]:\\d+]|\\[sound:[^\\[\\]]*]")
     private val TYPE_ANSWER = Regex("\\[\\[type:[^]]*]]")
     private val ANSWER_RULE = Regex("<hr\\b[^>]*\\bid\\s*=\\s*[\"']?answer\\b[^>]*>", RegexOption.IGNORE_CASE)
-    private val LINE_BREAK = Regex("<br\\b[^>]*>|<hr\\b[^>]*>|</(div|p|li|tr|h[1-6])\\s*>|<(div|p|ul|ol|table)\\b[^>]*>", RegexOption.IGNORE_CASE)
+    private val LINE_BREAK =
+        Regex(
+            "<br\\b[^>]*>|<hr\\b[^>]*>|</(div|p|li|tr|h[1-6])\\s*>|<(div|p|ul|ol|table)\\b[^>]*>",
+            RegexOption.IGNORE_CASE,
+        )
     private val LIST_ITEM = Regex("<li\\b[^>]*>", RegexOption.IGNORE_CASE)
     private val TABLE_CELL = Regex("</t[dh]\\s*>", RegexOption.IGNORE_CASE)
     private val TAG = Regex("</?[a-zA-Z][^>]*>")

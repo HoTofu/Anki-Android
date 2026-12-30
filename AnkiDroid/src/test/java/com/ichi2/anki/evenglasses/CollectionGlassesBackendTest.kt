@@ -4,17 +4,31 @@ package com.ichi2.anki.evenglasses
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ichi2.anki.RobolectricTest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.setMain
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.hasSize
 import org.hamcrest.Matchers.notNullValue
 import org.hamcrest.Matchers.nullValue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class CollectionGlassesBackendTest : RobolectricTest() {
     private val backend = CollectionGlassesBackend()
+
+    /**
+     * The backend blocks its caller, which is a background thread in the app. Here the caller is the
+     * main thread, so notifying the UI must not be posted back to it, or the test deadlocks.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Before
+    fun runUiNotificationsInline() {
+        Dispatchers.setMain(Dispatchers.Unconfined) // reset by RobolectricTest.tearDown
+    }
 
     @Test
     fun `due decks are listed`() {
