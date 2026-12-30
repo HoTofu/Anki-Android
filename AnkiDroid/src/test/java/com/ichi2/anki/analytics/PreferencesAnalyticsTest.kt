@@ -67,6 +67,7 @@ class PreferencesAnalyticsTest : RobolectricTest() {
             // Opens Custom sync server fragment
             R.string.custom_sync_server_key, // custom_sync_server_link
             R.string.thirdparty_apps_key, // thirdpartyapps_link
+            R.string.pref_even_glasses_key, // evenGlasses
             // will be reworked in the future
             // Notify when
             CommonPreferenceKey.pref_notifications_minimum_cards_due_key, // minimumCardsDueForNotification
