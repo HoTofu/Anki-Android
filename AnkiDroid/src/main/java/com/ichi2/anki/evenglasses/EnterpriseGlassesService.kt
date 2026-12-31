@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.PendingIntentCompat
 import androidx.core.app.ServiceCompat
@@ -190,7 +191,7 @@ class EnterpriseGlassesService : Service() {
 
     /** One physical swipe can be reported more than once */
     private fun onSwipe(input: GlassesInput) {
-        val now = System.currentTimeMillis()
+        val now = SystemClock.elapsedRealtime()
         if (now - lastSwipe < SWIPE_DEBOUNCE_MS) return
         lastSwipe = now
         onGesture(input)
