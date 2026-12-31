@@ -5,6 +5,7 @@ package com.ichi2.anki.evenglasses
 import android.content.Context
 import android.net.Uri
 import com.evenrealities.devices.EnterpriseLicenseBundle
+import com.ichi2.utils.openInputStreamSafe
 import java.io.File
 import java.io.IOException
 
@@ -36,7 +37,7 @@ object EnterpriseLicenseStore {
         context: Context,
         uri: Uri,
     ) {
-        val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Could not open the file")
+        val input = context.contentResolver.openInputStreamSafe(uri) ?: throw IOException("Could not open the file")
         val text =
             input.use { stream ->
                 val buffer = CharArray(MAX_BYTES)

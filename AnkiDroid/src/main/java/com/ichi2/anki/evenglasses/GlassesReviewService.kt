@@ -89,7 +89,7 @@ class GlassesReviewService : Service() {
 
         private const val NOTIFICATION_ID = 47823
         private const val ACTION_STOP = "com.ichi2.anki.evenglasses.STOP"
-        private const val PAIRING_CODE_KEY = "evenGlassesPairingCode"
+        private const val PREF_PAIRING_CODE_KEY = "evenGlassesPairingCode"
 
         /** No 0/O or 1/I/L, as the code is typed by hand */
         private const val CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -107,10 +107,10 @@ class GlassesReviewService : Service() {
         }
 
         fun pairingCode(context: Context): String {
-            context.sharedPrefs().getString(PAIRING_CODE_KEY, null)?.let { return it }
+            context.sharedPrefs().getString(PREF_PAIRING_CODE_KEY, null)?.let { return it }
             val random = SecureRandom()
             val code = String(CharArray(8) { CODE_ALPHABET[random.nextInt(CODE_ALPHABET.length)] })
-            context.sharedPrefs().edit { putString(PAIRING_CODE_KEY, code) }
+            context.sharedPrefs().edit { putString(PREF_PAIRING_CODE_KEY, code) }
             return code
         }
     }
