@@ -24,7 +24,7 @@ jobs:
         timeout-minutes: 45
         run: ./gradlew :AnkiDroid:testPlayDebugUnitTest --tests 'com.ichi2.anki.evenglasses.*' --daemon
       - name: Build APK
-        run: ./gradlew :AnkiDroid:assembleFullDebug --daemon
+        run: ./gradlew :AnkiDroid:assembleFullDebug -Duniversal-apk=true --daemon
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ankidroid-even-g2-apk

@@ -48,7 +48,7 @@ reviews on Even Realities G2 smart glasses, including a direct Bluetooth connect
 With JDK 21 and the Android SDK:
 
 ```sh
-./gradlew :AnkiDroid:assembleFullDebug
+./gradlew :AnkiDroid:assembleFullDebug -Duniversal-apk=true
 ```
 
 The APKs are written to `AnkiDroid/build/outputs/apk/full/debug/`.
