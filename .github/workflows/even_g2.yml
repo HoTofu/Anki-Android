@@ -48,3 +48,38 @@ jobs:
         with:
           name: ankidroid-even-g2-plugin
           path: even-g2/ankidroid-g2.ehpk
+
+  # Publishes a GitHub release the first time a commit carries a new RELEASE_TAG.
+  release:
+    needs: [android, plugin]
+    if: github.ref == 'refs/heads/even-g2-reviews'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: even-g2-v0.1.0
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: ankidroid-even-g2-apk
+          path: apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: ankidroid-even-g2-plugin
+          path: plugin
+      - name: Create release
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "$RELEASE_TAG already exists"
+            exit 0
+          fi
+          mkdir dist
+          cp apk/*universal*.apk "dist/AnkiDroid-$RELEASE_TAG-universal-debug.apk"
+          cp plugin/ankidroid-g2.ehpk dist/
+          (cd dist && sha256sum -- * > SHA256SUMS.txt)
+          gh release create "$RELEASE_TAG" dist/* --target "$GITHUB_SHA" --prerelease \
+            --title "AnkiDroid for Even G2 0.1.0 (preview)" --notes-file even-g2/RELEASE_NOTES.md

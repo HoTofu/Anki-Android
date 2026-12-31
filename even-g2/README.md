@@ -3,6 +3,13 @@
 Review due cards on G2 glasses. AnkiDroid stays in charge of the collection and scheduling.
 There are two ways to connect; both are under **Settings → Advanced → Even G2 glasses**.
 
+## Install
+
+Download the APK from the
+[preview release](https://github.com/HoTofu/Anki-Android/releases/tag/even-g2-v0.1.0) and open it on your
+phone, allowing installs from that source if Android asks. It installs next to regular AnkiDroid;
+sync with AnkiWeb to bring your cards over. This has not yet been tried on real glasses.
+
 ## Bluetooth (no plugin, no Even app)
 
 AnkiDroid drives the glasses with Even's [Enterprise SDK](https://hub.evenrealities.com/docs/enterprise).
@@ -27,7 +34,7 @@ G2 glasses <-- Bluetooth --> Even Realities app (this plugin) <-- 127.0.0.1:4782
 
 ### Set up
 
-1. Install a build of AnkiDroid from this branch (the `Even G2` GitHub workflow produces an APK).
+1. Install the APK (see [Install](#install)).
 2. In AnkiDroid choose **Start Even app plugin mode**. Note the pairing code.
 3. On a computer with Node 22.6 or later, on the same Wi-Fi as the phone:
    ```sh

@@ -13,6 +13,51 @@
 <a href="https://discord.gg/qjzcRTx"><img src="https://img.shields.io/discord/368267295601983490"></img></a>
 <a href="https://github.com/ankidroid/Anki-Android/blob/main/COPYING"><img src="https://img.shields.io/github/license/ankidroid/Anki-Android" alt="license"/></a>
 
+# AnkiDroid for Even Realities G2
+This is an unofficial fork of [AnkiDroid](https://github.com/ankidroid/Anki-Android) which adds daily
+reviews on Even Realities G2 smart glasses, including a direct Bluetooth connection through the
+[Even Enterprise SDK](https://hub.evenrealities.com/docs/enterprise).
+
+**[Download the preview APK](https://github.com/HoTofu/Anki-Android/releases/tag/even-g2-v0.1.0)** ·
+**[Setup guide and controls](even-g2/README.md)**
+
+> Preview: automated tests cover the review logic, but it has not yet been tried on real glasses.
+
+## What was added
+
+- **Bluetooth mode (Enterprise SDK):** AnkiDroid connects to the glasses itself. No Even app or plugin
+  is needed, but you need your own Enterprise SDK license file.
+- **Even app plugin mode:** a plugin in [`even-g2/`](even-g2/) talks to AnkiDroid on the same phone,
+  protected by a pairing code. No license file is needed.
+- **Review on the glasses:** pick a deck, show the answer, rate the card (`Good` preselected) and undo.
+  AnkiDroid's scheduler and collection are used as usual.
+- **Settings:** everything is under **Settings → Advanced → Even G2 glasses**.
+
+### How the SDK is integrated
+
+| Part | Location |
+|------|----------|
+| SDK dependency (`com.evenrealities.devices:even-devices-native-android`) | [`gradle/libs.versions.toml`](gradle/libs.versions.toml), [`AnkiDroid/build.gradle.kts`](AnkiDroid/build.gradle.kts) |
+| Bluetooth service, license import, review flow, plugin API | [`evenglasses/`](AnkiDroid/src/main/java/com/ichi2/anki/evenglasses) |
+| Bluetooth and foreground service permissions | [`AndroidManifest.xml`](AnkiDroid/src/main/AndroidManifest.xml) |
+| Tests | [`AnkiDroid/src/test/.../evenglasses`](AnkiDroid/src/test/java/com/ichi2/anki/evenglasses), [`even-g2/test/`](even-g2/test) |
+| Build and release | [`even_g2.yml`](.github/workflows/even_g2.yml) |
+
+### Build it yourself
+
+With JDK 21 and the Android SDK:
+
+```sh
+./gradlew :AnkiDroid:assembleFullDebug
+```
+
+The APKs are written to `AnkiDroid/build/outputs/apk/full/debug/`.
+
+The rest of this page is the upstream AnkiDroid README. Its store links install regular AnkiDroid,
+**without** glasses support.
+
+---
+
 # AnkiDroid
 An official port of the open source [Anki](https://apps.ankiweb.net/index.html) spaced repetition flashcard system to Android. Memorize anything with AnkiDroid!
 
