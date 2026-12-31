@@ -12,8 +12,7 @@ class GlassesReviewControllerTest {
     private var turn = 1L
     private var stale = false
 
-    private fun state() =
-        GlassesState(GlassesCard(turn, "question $turn", "answer $turn", listOf("1m", "6m", "10m", "4d")), 1, 0, 2, false)
+    private fun state() = GlassesState(GlassesCard(turn, "question $turn", "answer $turn", listOf("1m", "6m", "10m", "4d")), 1, 0, 2, false)
 
     private val backend =
         object : GlassesBackend {
