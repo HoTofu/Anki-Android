@@ -13,6 +13,19 @@
 <a href="https://discord.gg/qjzcRTx"><img src="https://img.shields.io/discord/368267295601983490"></img></a>
 <a href="https://github.com/ankidroid/Anki-Android/blob/main/COPYING"><img src="https://img.shields.io/github/license/ankidroid/Anki-Android" alt="license"/></a>
 
+# AnkiDroid for Even Realities G2
+This unofficial fork of AnkiDroid adds reviews on Even Realities G2 smart glasses, including a direct
+Bluetooth connection through the [Even Enterprise SDK](https://hub.evenrealities.com/docs/enterprise).
+The code is on the [`even-g2-reviews`](https://github.com/HoTofu/Anki-Android/tree/even-g2-reviews) branch.
+
+**[Download the preview APK](https://github.com/HoTofu/Anki-Android/releases/tag/even-g2-v0.1.0)** ·
+**[Full description](https://github.com/HoTofu/Anki-Android/blob/even-g2-reviews/README.md)** ·
+**[Setup guide](https://github.com/HoTofu/Anki-Android/blob/even-g2-reviews/even-g2/README.md)**
+
+> Preview: not yet tried on real glasses. The store links below install regular AnkiDroid, without glasses support.
+
+---
+
 # AnkiDroid
 An official port of the open source [Anki](https://apps.ankiweb.net/index.html) spaced repetition flashcard system to Android. Memorize anything with AnkiDroid!
 
