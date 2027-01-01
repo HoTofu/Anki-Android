@@ -3,11 +3,13 @@
 package com.ichi2.anki.evenglasses
 
 import android.Manifest
+import android.annotation.SuppressLint
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.contains
 import org.hamcrest.Matchers.empty
 import org.junit.Test
 
+@SuppressLint("InlinedApi") // only the names are compared
 class GlassesPermissionsTest {
     @Test
     fun `notifications are asked for on Android 13`() {
