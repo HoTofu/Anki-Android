@@ -6,6 +6,7 @@ import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
@@ -20,7 +21,10 @@ import com.ichi2.anki.common.storage.CollectionHelper
 import com.ichi2.anki.compat.CompatHelper
 import com.ichi2.anki.evenglasses.EnterpriseGlassesService
 import com.ichi2.anki.evenglasses.EnterpriseLicenseStore
+import com.ichi2.anki.evenglasses.GlassesPermissions
+import com.ichi2.anki.evenglasses.GlassesReviewService
 import com.ichi2.anki.evenglasses.showGlassesSettingsDialog
+import com.ichi2.anki.evenglasses.showPairingCode
 import com.ichi2.anki.exception.StorageAccessException
 import com.ichi2.anki.launchCatchingTask
 import com.ichi2.anki.provider.CardContentProvider
@@ -32,8 +36,8 @@ import com.ichi2.preferences.ExternalDirectorySelectionPreference
 import com.ichi2.utils.Permissions
 import com.ichi2.utils.Permissions.openAppSettingsScreen
 import com.ichi2.utils.show
-import timber.log.Timber
 import java.io.File
+import timber.log.Timber
 
 class AdvancedSettingsFragment : SettingsFragment() {
     private val pickGlassesLicense =
@@ -51,16 +55,35 @@ class AdvancedSettingsFragment : SettingsFragment() {
         }
 
     private val requestGlassesPermissions =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-            if (results.values.all { it }) {
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            // not the results: they are empty if the request was cancelled
+            if (EnterpriseGlassesService.missingPermissions(requireContext()).isEmpty()) {
                 EnterpriseGlassesService.start(requireContext())
             } else {
                 showSnackbar(R.string.even_glasses_permission_denied)
             }
         }
 
+    private val requestNotificationsForPlugin =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { startGlassesPluginMode() }
+
+    private fun startGlassesPluginModeWithNotifications() {
+        val context = requireContext()
+        val missing = GlassesPermissions.missingForNotification(Build.VERSION.SDK_INT, GlassesPermissions.isGranted(context))
+        if (missing.isEmpty()) {
+            startGlassesPluginMode()
+        } else {
+            requestNotificationsForPlugin.launch(missing.toTypedArray())
+        }
+    }
+
+    private fun startGlassesPluginMode() {
+        GlassesReviewService.start(requireContext())
+        showPairingCode(requireContext())
+    }
+
     private fun startGlassesOverBluetooth() {
-        val missing = EnterpriseGlassesService.missingPermissions(requireContext())
+        val missing = GlassesPermissions.toRequest(isGranted = GlassesPermissions.isGranted(requireContext()))
         if (missing.isEmpty()) {
             EnterpriseGlassesService.start(requireContext())
         } else {
@@ -201,6 +224,7 @@ class AdvancedSettingsFragment : SettingsFragment() {
                 requireContext(),
                 startBluetooth = ::startGlassesOverBluetooth,
                 importLicense = { pickGlassesLicense.launch(arrayOf("*/*")) },
+                startPlugin = ::startGlassesPluginModeWithNotifications,
             )
             true
         }

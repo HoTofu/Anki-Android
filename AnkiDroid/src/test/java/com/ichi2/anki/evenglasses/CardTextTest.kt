@@ -23,4 +23,29 @@ class CardTextTest {
         assertThat(CardText.answerOnly("front<hr id=answer>back"), equalTo("back"))
         assertThat(CardText.answerOnly("the whole [cloze]"), equalTo("the whole [cloze]"))
     }
+
+    @Test
+    fun `hints stay hidden`() {
+        // what Anki renders for {{hint:Clue}}
+        val html =
+            """Capital?<br><a class=hint href="#" onclick="this.style.display='none';return false;">Clue</a>""" +
+                """<div id="hint1" class=hint style="display: none">Starts with <div>P</div></div>"""
+        assertThat(CardText.fromHtml(html), equalTo("Capital?\n[hint]"))
+    }
+
+    @Test
+    fun `ruby readings are kept apart from their words`() {
+        val html = "<ruby><rb>漢字</rb><rp>(</rp><rt>かんじ</rt><rp>)</rp></ruby>です"
+        assertThat(CardText.fromHtml(html), equalTo("漢字[かんじ]です"))
+    }
+
+    @Test
+    fun `accented entities are decoded`() {
+        assertThat(CardText.fromHtml("caf&eacute; &deg;"), equalTo("café °"))
+    }
+
+    @Test
+    fun `a greater-than sign inside an attribute is not card text`() {
+        assertThat(CardText.fromHtml("""<span title="a > b">word</span>"""), equalTo("word"))
+    }
 }

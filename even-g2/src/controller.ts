@@ -7,7 +7,7 @@
  * Double tap, which exits the app, is handled by the caller.
  */
 import { type Api, ApiError, type Card, type Deck, type State } from './api.ts'
-import { paginate, ROWS, wrap } from './text.ts'
+import { paginate, ROWS, shorten, wrap } from './text.ts'
 
 export type Input = 'tap' | 'up' | 'down'
 
@@ -33,7 +33,10 @@ export class Controller {
   private api: Api
   private render: (view: View) => unknown
   private screen: Screen = { name: 'loading' }
-  private busy = false
+  /** The request or redraw in progress. Gestures made until it's done are ignored. */
+  private pending: Promise<void> | null = null
+  /** The glasses may not show the current screen, so a gesture must not act on it */
+  private unseen = false
 
   constructor(api: Api, render: (view: View) => unknown) {
     this.api = api
@@ -42,10 +45,14 @@ export class Controller {
 
   /** Shows the decks with cards due. Also used to recover from errors. */
   start(): Promise<void> {
+    // unlike a gesture, this must not be dropped: the pairing code may have just changed
+    if (this.pending) return this.pending.then(() => this.start())
     return this.run(() => this.showDecks())
   }
 
   input(input: Input): Promise<void> {
+    if (this.pending) return Promise.resolve()
+    if (this.unseen) return this.draw()
     const screen = this.screen
     switch (screen.name) {
       case 'loading':
@@ -111,28 +118,45 @@ export class Controller {
       : { name: 'done', canUndo: state.canUndo }
   }
 
-  /** Runs a request, ignoring gestures made while it's in flight, so a double swipe can't answer twice. */
-  private async run(action: () => Promise<void>): Promise<void> {
-    if (this.busy) return
-    this.busy = true
-    try {
+  private run(action: () => Promise<void>): Promise<void> {
+    return this.exclusively(async () => {
       try {
-        await action()
+        try {
+          await action()
+        } catch (error) {
+          // the card was answered or changed on the phone: show what's current now
+          if (error instanceof ApiError && error.status === 409) this.show(await this.api.card())
+          else throw error
+        }
       } catch (error) {
-        // the card was answered or changed on the phone: show what's current now
-        if (error instanceof ApiError && error.status === 409) this.show(await this.api.card())
-        else throw error
+        this.screen = { name: 'error', message: describe(error) }
       }
-    } catch (error) {
-      this.screen = { name: 'error', message: describe(error) }
-    } finally {
-      this.busy = false
-    }
-    await this.draw()
+      await this.paint()
+    })
   }
 
-  private async draw(): Promise<void> {
-    await this.render(this.view())
+  /** Redraws without a request */
+  private draw(): Promise<void> {
+    return this.exclusively(() => this.paint())
+  }
+
+  private exclusively(task: () => Promise<void>): Promise<void> {
+    const pending = task().finally(() => {
+      this.pending = null
+    })
+    this.pending = pending
+    return pending
+  }
+
+  private async paint(): Promise<void> {
+    // yield first, so that `pending` is set before anything else can happen
+    await null
+    try {
+      await this.render(this.view())
+      this.unseen = false
+    } catch {
+      this.unseen = true
+    }
   }
 
   view(): View {
@@ -151,7 +175,7 @@ export class Controller {
           .slice(first, first + ROWS)
           .map((deck, i) => {
             const marker = first + i === screen.cursor ? '> ' : '   '
-            const name = deck.name.length > 22 ? `…${deck.name.slice(-21)}` : deck.name
+            const name = shorten(deck.name, 22)
             return `${marker}${name}  ${deck.new}/${deck.learn}/${deck.review}`
           })
           .join('\n')

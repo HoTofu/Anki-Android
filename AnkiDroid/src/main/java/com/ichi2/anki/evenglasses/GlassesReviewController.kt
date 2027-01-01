@@ -61,8 +61,28 @@ class GlassesReviewController(
 
     private var screen: Screen = Screen.Done(canUndo = false)
 
+    /** Whether [screen] has been set from the collection yet */
+    private var started = false
+
     /** Shows the decks with cards due. Also used to recover from errors. */
     fun start() = run { showDecks() }
+
+    /** Redraws after reconnecting, keeping the wearer's place unless the card has changed. */
+    fun resume() =
+        run {
+            when (val current = screen) {
+                is Screen.Question -> keepIfCurrent(current.card)
+                is Screen.Answer -> keepIfCurrent(current.card)
+                is Screen.Failed -> showDecks()
+                is Screen.Decks -> Unit
+                is Screen.Done -> if (!started) showDecks()
+            }
+        }
+
+    private fun keepIfCurrent(card: GlassesCard) {
+        val state = backend.currentState()
+        if (state.card?.turn != card.turn) show(state)
+    }
 
     fun input(input: GlassesInput) =
         run {
@@ -132,6 +152,7 @@ class GlassesReviewController(
 
     private fun showDecks() {
         screen = Screen.Decks(backend.decks())
+        started = true
     }
 
     private fun show(state: GlassesState) {
@@ -172,7 +193,7 @@ class GlassesReviewController(
                 .take(GlassesPages.ROWS)
                 .mapIndexed { i, deck ->
                     val marker = if (first + i == current.cursor) "> " else "   "
-                    val name = if (deck.name.length > 22) "…${deck.name.takeLast(21)}" else deck.name
+                    val name = GlassesPages.shorten(deck.name, 22)
                     "$marker$name  ${deck.new}/${deck.learn}/${deck.review}"
                 }.joinToString("\n")
         return GlassesView(body, "Swipe: move   Tap: review\nCounts: new/learning/review")

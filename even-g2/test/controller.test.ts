@@ -20,7 +20,7 @@ function fake(overrides: Partial<Api> = {}) {
     undo: async () => state(1),
     ...overrides,
   }
-  return { answers, controller: new Controller(api, () => {}) }
+  return { api, answers, controller: new Controller(api, () => {}) }
 }
 
 async function toAnswer(controller: Controller) {
@@ -78,5 +78,63 @@ test('pages fit the screen, including text without spaces', () => {
   for (const page of pages) {
     assert.ok(page.split('\n').length <= 7)
     for (const line of page.split('\n')) assert.ok(width(line) <= 40, line)
+  }
+})
+
+const slowScreen = () => new Promise((resolve) => setTimeout(resolve, 20))
+
+test('a tap before the screen has updated cannot rate an unseen answer', async () => {
+  const { api, answers } = fake()
+  let slow = false
+  const controller = new Controller(api, async () => { if (slow) await slowScreen() })
+  await controller.start()
+  await controller.input('tap') // pick the deck
+  slow = true
+  await Promise.all([controller.input('tap'), controller.input('tap')])
+  assert.equal(answers.length, 0)
+  await controller.input('tap')
+  assert.deepEqual(answers, [[1, 3]])
+})
+
+test('after a failed screen update, the next tap redraws instead of acting', async () => {
+  const { api, answers } = fake()
+  let fail = false
+  let shown = ''
+  const controller = new Controller(api, (view) => {
+    if (fail) throw new Error('not sent')
+    shown = view.body
+  })
+  await controller.start()
+  await controller.input('tap') // pick the deck
+  fail = true
+  await controller.input('tap') // the answer never reaches the glasses
+  fail = false
+  await controller.input('tap')
+  assert.equal(answers.length, 0)
+  assert.equal(shown, 'answer 1')
+})
+
+test('a new pairing code entered while connecting is not ignored', async () => {
+  let calls = 0
+  const { controller } = fake({
+    decks: async () => {
+      if (calls++ === 0) {
+        await slowScreen()
+        throw new ApiError(401, 'Wrong pairing code')
+      }
+      return []
+    },
+  })
+  await Promise.all([controller.start(), controller.start()])
+  assert.match(controller.view().body, /No cards due/)
+})
+
+test('long deck names are cut to fit, without splitting characters', async () => {
+  for (const name of ['漢'.repeat(40), '😀'.repeat(40), `x${'😀'.repeat(40)}`]) {
+    const { controller } = fake({ decks: async () => [{ id: '1', name, new: 1, learn: 0, review: 2 }] })
+    await controller.start()
+    const row = controller.view().body
+    assert.ok(width(row) <= 40, row)
+    assert.doesNotMatch(row, /\p{Surrogate}/u)
   }
 })

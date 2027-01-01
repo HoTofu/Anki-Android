@@ -10,6 +10,7 @@
     <string name="even_glasses_notification" translatable="false">Ready to review on your glasses</string>
     <string name="even_glasses_start_failed" translatable="false">Could not start glasses review: the port is in use</string>
     <string name="even_glasses_bluetooth_start" translatable="false">Connect over Bluetooth</string>
+    <string name="even_glasses_bluetooth_failed" translatable="false">Could not start the Bluetooth connection</string>
     <string name="even_glasses_bluetooth_stop" translatable="false">Disconnect Bluetooth</string>
     <string name="even_glasses_import_license" translatable="false">Import Enterprise SDK license file</string>
     <string name="even_glasses_license_imported" translatable="false">License imported</string>

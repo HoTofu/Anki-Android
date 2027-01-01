@@ -79,4 +79,33 @@ class GlassesReviewControllerTest {
             assertThat(page.lines().all { GlassesPages.width(it) <= GlassesPages.COLUMNS }, equalTo(true))
         }
     }
+
+    @Test
+    fun `reconnecting keeps the place in the review`() {
+        toAnswer()
+        val before = view
+
+        controller.resume()
+
+        assertThat(view, equalTo(before))
+    }
+
+    @Test
+    fun `reconnecting shows the new card if it changed meanwhile`() {
+        toAnswer()
+        turn = 5
+
+        controller.resume()
+
+        assertThat(view.body, equalTo("question 5"))
+    }
+
+    @Test
+    fun `long deck names are cut to fit, without splitting characters`() {
+        for (name in listOf("漢".repeat(40), "😀".repeat(40), "x" + "😀".repeat(40))) {
+            val short = GlassesPages.shorten(name, 22)
+            assertThat(GlassesPages.width(short) <= 22, equalTo(true))
+            assertThat(short.indices.none { short[it].isLowSurrogate() && !short[it - 1].isHighSurrogate() }, equalTo(true))
+        }
+    }
 }

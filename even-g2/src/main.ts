@@ -40,8 +40,17 @@ const mirror = document.querySelector<HTMLPreElement>('#mirror')!
 async function render(view: View): Promise<void> {
   mirror.textContent = `${view.body}\n\n${view.footer}`
   // empty content leaves the old text on screen
-  await bridge.textContainerUpgrade(new TextContainerUpgrade({ ...BODY, content: view.body || ' ' }))
-  await bridge.textContainerUpgrade(new TextContainerUpgrade({ ...FOOTER, content: view.footer || ' ' }))
+  await send(new TextContainerUpgrade({ ...BODY, content: view.body || ' ' }))
+  await send(new TextContainerUpgrade({ ...FOOTER, content: view.footer || ' ' }))
+}
+
+/** Throws if the text can't be sent, so that the controller doesn't act on a screen nobody saw */
+async function send(text: TextContainerUpgrade): Promise<void> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (await bridge.textContainerUpgrade(text)) return
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+  throw new Error('The glasses did not accept the text')
 }
 
 const controller = new Controller(createApi(() => pairingCode), render)

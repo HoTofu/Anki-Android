@@ -16,6 +16,21 @@ object GlassesPages {
 
     fun width(text: String): Int = text.length + WIDE.findAll(text).count()
 
+    /** The end of [name], which distinguishes subdecks, if all of it takes more than [columns]. */
+    fun shorten(
+        name: String,
+        columns: Int,
+    ): String {
+        if (width(name) <= columns) return name
+        var start = name.length
+        while (start > 0) {
+            val previous = start - Character.charCount(name.codePointBefore(start))
+            if (width(name.substring(previous)) > columns - 1) break
+            start = previous
+        }
+        return "…${name.substring(start)}"
+    }
+
     fun paginate(text: String): List<String> = wrap(text).chunked(ROWS) { it.joinToString("\n") }
 
     fun wrap(text: String): List<String> {

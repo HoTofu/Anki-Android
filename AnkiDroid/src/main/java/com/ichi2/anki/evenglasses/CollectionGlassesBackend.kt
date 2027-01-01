@@ -2,6 +2,7 @@
 
 package com.ichi2.anki.evenglasses
 
+import anki.collection.OpChanges
 import anki.scheduler.CardAnswer.Rating
 import com.ichi2.anki.CollectionManager.withCol
 import com.ichi2.anki.libanki.Card
@@ -35,7 +36,8 @@ class CollectionGlassesBackend : GlassesBackend {
 
     override fun selectDeck(deckId: Long): GlassesState =
         runBlocking {
-            withCol { decks.select(deckId) }
+            // notifies open screens, which show the selected deck
+            undoableOp { decks.setCurrent(deckId) }
             shownCard = null
             currentState()
         }
@@ -49,8 +51,6 @@ class CollectionGlassesBackend : GlassesBackend {
         runBlocking {
             val card = shownCard
             if (card == null || turn != this@CollectionGlassesBackend.turn) return@runBlocking null
-            // the card may have been reviewed on the phone, or the deck changed, since it was sent
-            val queueState = withCol { queueStateFor(card) } ?: return@runBlocking null
             val chosen =
                 when (rating) {
                     1 -> Rating.AGAIN
@@ -58,19 +58,30 @@ class CollectionGlassesBackend : GlassesBackend {
                     3 -> Rating.GOOD
                     else -> Rating.EASY
                 }
+            var answered = false
             // notifies open screens, so the phone UI doesn't show stale counts
-            undoableOp { sched.answerCard(queueState, chosen) }
-            shownCard = null
-            withCol {
-                answerUndoStep = undoStatus().lastStep
-                readState()
+            undoableOp {
+                // checked in the same block as the answer, so the phone can't act in between
+                val queueState = queueStateFor(card) ?: return@undoableOp OpChanges.getDefaultInstance()
+                sched.answerCard(queueState, chosen).also {
+                    answered = true
+                    answerUndoStep = undoStatus().lastStep
+                }
             }
+            if (!answered) return@runBlocking null
+            shownCard = null
+            currentState()
         }
 
     override fun undo(): GlassesState =
         runBlocking {
-            if (withCol { canUndoAnswer() }) {
-                undoableOp { undo() }
+            var undone = false
+            undoableOp {
+                // checked in the same block, so an action on the phone is never the one undone
+                if (!canUndoAnswer()) return@undoableOp OpChanges.getDefaultInstance()
+                undo().also { undone = true }
+            }
+            if (undone) {
                 answerUndoStep = null
                 shownCard = null
             }
@@ -82,8 +93,12 @@ class CollectionGlassesBackend : GlassesBackend {
     /** The queue state with [card] on top, keeping [card]'s running timer, or null if it isn't on top. */
     private fun Collection.queueStateFor(card: Card): CurrentQueueState? {
         val state = sched.currentQueueState() ?: return null
-        return if (state.topCard.id == card.id) state.copy(topCard = card) else null
+        return if (state.topCard.isUnchangedFrom(card)) state.copy(topCard = card) else null
     }
+
+    /** False if this is another card, or [card] has been reviewed or rescheduled since it was read. */
+    private fun Card.isUnchangedFrom(card: Card): Boolean =
+        id == card.id && reps == card.reps && mod == card.mod && queue == card.queue && due == card.due
 
     private fun Collection.readState(): GlassesState {
         val state = sched.currentQueueState()
@@ -91,7 +106,7 @@ class CollectionGlassesBackend : GlassesBackend {
             shownCard = null
             return GlassesState(card = null, new = 0, learn = 0, review = 0, canUndo = canUndoAnswer())
         }
-        if (shownCard?.id != state.topCard.id) {
+        if (shownCard?.let { state.topCard.isUnchangedFrom(it) } != true) {
             shownCard = state.topCard
             turn++
         }

@@ -11,6 +11,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.URLDecoder
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import kotlin.concurrent.thread
 
 class HttpRequest(
@@ -46,7 +47,12 @@ class LoopbackHttpServer(
             while (!serverSocket.isClosed) {
                 try {
                     val socket = serverSocket.accept()
-                    workers.execute { serve(socket) }
+                    try {
+                        workers.execute { serve(socket) }
+                    } catch (_: RejectedExecutionException) {
+                        // closed between accepting and serving: would otherwise crash the app
+                        socket.close()
+                    }
                 } catch (_: IOException) {
                     // the server was closed, or a single connection failed to be accepted
                 }
