@@ -36,8 +36,8 @@ import com.ichi2.preferences.ExternalDirectorySelectionPreference
 import com.ichi2.utils.Permissions
 import com.ichi2.utils.Permissions.openAppSettingsScreen
 import com.ichi2.utils.show
-import java.io.File
 import timber.log.Timber
+import java.io.File
 
 class AdvancedSettingsFragment : SettingsFragment() {
     private val pickGlassesLicense =

@@ -40,9 +40,10 @@ class EnterpriseGlassesService : Service() {
     private val sdk = EvenDevicesAndroidBle.instance
     private val main = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor()
-    private val controller = GlassesReviewController(CollectionGlassesBackend()) { view ->
-        main.post { if (!destroyed) screen.show(view) }
-    }
+    private val controller =
+        GlassesReviewController(CollectionGlassesBackend()) { view ->
+            main.post { if (!destroyed) screen.show(view) }
+        }
 
     /** Gestures made while one is being processed are dropped, so a double tap can't answer twice */
     private val busy = AtomicBoolean(false)
