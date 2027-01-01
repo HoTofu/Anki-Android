@@ -3,6 +3,7 @@
 package com.ichi2.anki.evenglasses
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import anki.scheduler.CardAnswer.Rating
 import com.ichi2.anki.RobolectricTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -10,6 +11,7 @@ import kotlinx.coroutines.test.setMain
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.hasSize
+import org.hamcrest.Matchers.not
 import org.hamcrest.Matchers.notNullValue
 import org.hamcrest.Matchers.nullValue
 import org.junit.Before
@@ -57,5 +59,17 @@ class CollectionGlassesBackendTest : RobolectricTest() {
 
         assertThat(state.card!!.question, equalTo("front"))
         assertThat(col.db.queryScalar("select count() from revlog"), equalTo(0))
+    }
+
+    @Test
+    fun `an answer is rejected if the card was reviewed on the phone and is still next`() {
+        addBasicNote("front", "back")
+        val shown = backend.currentState().card!!
+        // the only card stays on top of the queue after 'Again'
+        col.sched.answerCard(col.sched.card!!, Rating.AGAIN)
+
+        assertThat(backend.answer(shown.turn, 3), nullValue())
+        assertThat(col.db.queryScalar("select count() from revlog"), equalTo(1))
+        assertThat("the card is sent again as a new turn", backend.currentState().card!!.turn, not(equalTo(shown.turn)))
     }
 }

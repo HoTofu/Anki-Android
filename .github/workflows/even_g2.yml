@@ -4,7 +4,7 @@ name: Even G2
 on:
   workflow_dispatch:
   push:
-    branches: [even-g2-reviews]
+    branches: [even-g2-reviews, even-g2-bugfixes]
 
 permissions:
   contents: read
