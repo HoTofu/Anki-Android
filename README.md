@@ -18,7 +18,7 @@ This is an unofficial fork of [AnkiDroid](https://github.com/ankidroid/Anki-Andr
 reviews on Even Realities G2 smart glasses, including a direct Bluetooth connection through the
 [Even Enterprise SDK](https://hub.evenrealities.com/docs/enterprise).
 
-**[Download the preview APK](https://github.com/HoTofu/Anki-Android/releases/tag/even-g2-v0.1.0)** ·
+**[Download the preview APK](https://github.com/HoTofu/Anki-Android/releases/tag/even-g2-v0.1.1)** ·
 **[Setup guide and controls](even-g2/README.md)**
 
 > Preview: automated tests cover the review logic, but it has not yet been tried on real glasses.

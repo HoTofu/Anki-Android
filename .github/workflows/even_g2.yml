@@ -4,7 +4,7 @@ name: Even G2
 on:
   workflow_dispatch:
   push:
-    branches: [even-g2-reviews, even-g2-bugfixes]
+    branches: [even-g2-reviews]
 
 permissions:
   contents: read
@@ -58,7 +58,7 @@ jobs:
     permissions:
       contents: write
     env:
-      RELEASE_TAG: even-g2-v0.1.0
+      RELEASE_TAG: even-g2-v0.1.1
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
@@ -82,4 +82,4 @@ jobs:
           cp plugin/ankidroid-g2.ehpk dist/
           (cd dist && sha256sum -- * > SHA256SUMS.txt)
           gh release create "$RELEASE_TAG" dist/* --target "$GITHUB_SHA" --prerelease \
-            --title "AnkiDroid for Even G2 0.1.0 (preview)" --notes-file even-g2/RELEASE_NOTES.md
+            --title "AnkiDroid for Even G2 ${RELEASE_TAG#even-g2-v} (preview)" --notes-file even-g2/RELEASE_NOTES.md

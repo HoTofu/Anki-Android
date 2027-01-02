@@ -3,6 +3,15 @@ It is not made or endorsed by the AnkiDroid project.
 
 **Not yet tried on real glasses.** Sync or back up your collection before relying on it.
 
+## Fixed since 0.1.0
+
+- A quick second tap can no longer rate a card before its answer is on screen.
+- "Type in the answer" cards now show the correct answer.
+- Hints stay hidden; furigana and accented characters display correctly.
+- A card reviewed on the phone can't be reviewed a second time from the glasses.
+- A dropped Bluetooth connection no longer loses your place.
+- Android 13 and later now asks to show the notification with the Stop button.
+
 ## Files
 
 - `AnkiDroid-*-universal-debug.apk`: the Android app (Android 7.0 or later). It contains no Even license file.

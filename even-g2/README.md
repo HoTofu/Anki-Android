@@ -6,7 +6,7 @@ There are two ways to connect; both are under **Settings → Advanced → Even G
 ## Install
 
 Download the APK from the
-[preview release](https://github.com/HoTofu/Anki-Android/releases/tag/even-g2-v0.1.0) and open it on your
+[preview release](https://github.com/HoTofu/Anki-Android/releases/tag/even-g2-v0.1.1) and open it on your
 phone, allowing installs from that source if Android asks. It installs next to regular AnkiDroid;
 sync with AnkiWeb to bring your cards over. This has not yet been tried on real glasses.
 
