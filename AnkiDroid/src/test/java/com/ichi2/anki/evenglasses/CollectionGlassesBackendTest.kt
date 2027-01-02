@@ -72,4 +72,14 @@ class CollectionGlassesBackendTest : RobolectricTest() {
         assertThat(col.db.queryScalar("select count() from revlog"), equalTo(1))
         assertThat("the card is sent again as a new turn", backend.currentState().card!!.turn, not(equalTo(shown.turn)))
     }
+
+    @Test
+    fun `type in the answer cards show the correct answer`() {
+        addBasicWithTypingNote("capital of France", "Paris")
+
+        val card = backend.currentState().card!!
+
+        assertThat(card.question, equalTo("capital of France"))
+        assertThat(card.answer, equalTo("Paris"))
+    }
 }
