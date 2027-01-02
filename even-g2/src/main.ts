@@ -3,13 +3,13 @@
 /** Connects the review flow to the Even Hub SDK. */
 import {
   CreateStartUpPageContainer,
-  OsEventTypeList,
   TextContainerProperty,
   TextContainerUpgrade,
   waitForEvenAppBridge,
 } from '@evenrealities/even_hub_sdk'
 import { createApi } from './api.ts'
-import { Controller, type Input, type View } from './controller.ts'
+import { Controller, type View } from './controller.ts'
+import { toAction } from './events.ts'
 
 const STORAGE_KEY = 'pairingCode'
 const BODY = { containerID: 1, containerName: 'body' }
@@ -58,26 +58,15 @@ const controller = new Controller(createApi(() => pairingCode), render)
 let lastSwipe = 0
 
 bridge.onEvenHubEvent((event) => {
-  if (event.textEvent) {
-    const type = event.textEvent.eventType
-    const input: Input | null =
-      type === OsEventTypeList.SCROLL_TOP_EVENT ? 'up' : type === OsEventTypeList.SCROLL_BOTTOM_EVENT ? 'down' : null
+  const action = toAction(event)
+  if (action === 'exit') {
+    void bridge.shutDownPageContainer(1)
+  } else if (action === 'tap') {
+    void controller.input(action)
+  } else if (action && Date.now() - lastSwipe > 250) {
     // one physical swipe can be reported more than once
-    if (input && Date.now() - lastSwipe > 250) {
-      lastSwipe = Date.now()
-      void controller.input(input)
-    }
-    return
-  }
-  if (!event.sysEvent) return
-  // the host omits zero values, and CLICK_EVENT is 0
-  switch (event.sysEvent.eventType ?? OsEventTypeList.CLICK_EVENT) {
-    case OsEventTypeList.CLICK_EVENT:
-      void controller.input('tap')
-      break
-    case OsEventTypeList.DOUBLE_CLICK_EVENT:
-      void bridge.shutDownPageContainer(1)
-      break
+    lastSwipe = Date.now()
+    void controller.input(action)
   }
 })
 

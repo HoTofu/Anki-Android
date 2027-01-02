@@ -127,7 +127,8 @@ class EnterpriseGlassesService : Service() {
         type: String,
         value: Any?,
     ) {
-        if (type != "SCAN_RESULT" || pair != null) return
+        // the SDK may still report events while it is being released
+        if (destroyed || type != "SCAN_RESULT" || pair != null) return
         val result =
             try {
                 JSONObject(value as? String ?: return)
@@ -161,11 +162,13 @@ class EnterpriseGlassesService : Service() {
             showStatus(R.string.even_glasses_connecting)
         } catch (e: Exception) {
             Timber.w(e, "Could not connect")
+            showThemedToast(this, getString(R.string.even_glasses_bluetooth_failed), false)
             stopSelf()
         }
     }
 
     private fun onReady(ready: Boolean) {
+        if (destroyed) return
         if (!ready) {
             // start over: the SDK does not reconnect by itself
             screen.reset()
@@ -183,6 +186,7 @@ class EnterpriseGlassesService : Service() {
     }
 
     private fun onPageEvent(event: G2EvenHubEvent) {
+        if (destroyed) return
         if (event.phase == "closed" || event.phase == "failed") {
             // the wearer confirmed the exit prompt; a lost connection is reported as "failed"
             if (event.phase == "closed") stopSelf()

@@ -5,6 +5,7 @@ package com.ichi2.anki.evenglasses
 import anki.collection.OpChanges
 import anki.scheduler.CardAnswer.Rating
 import com.ichi2.anki.CollectionManager.withCol
+import com.ichi2.anki.cardviewer.TypeAnswerModifiers
 import com.ichi2.anki.libanki.Card
 import com.ichi2.anki.libanki.Collection
 import com.ichi2.anki.libanki.sched.CurrentQueueState
@@ -116,7 +117,7 @@ class CollectionGlassesBackend : GlassesBackend {
                 GlassesCard(
                     turn = turn,
                     question = CardText.fromHtml(rendered.questionText),
-                    answer = CardText.answerOnly(rendered.answerText),
+                    answer = CardText.answerOnly(fillTypeAnswer(shownCard!!, rendered.answerText)),
                     // the backend wraps numbers in invisible Unicode isolation marks
                     intervals = sched.describeNextStates(state.states).map { it.replace(ISOLATION_MARKS, "") },
                 ),
@@ -127,7 +128,26 @@ class CollectionGlassesBackend : GlassesBackend {
         )
     }
 
+    /**
+     * `{{type:Field}}` renders as a marker, which the reviewer replaces with a comparison against
+     * what was typed. Nothing can be typed on the glasses, so show the expected answer.
+     */
+    private fun Collection.fillTypeAnswer(
+        card: Card,
+        answerHtml: String,
+    ): String =
+        TYPE_ANSWER.replace(answerHtml) { match ->
+            val type = TypeAnswerModifiers.parse(match.groupValues[1])
+            if (card.noteType(this).fields.none { it.name == type.fieldName }) {
+                match.value
+            } else {
+                val value = card.note(this).getItem(type.fieldName)
+                if (type.cloze) extractClozeForTyping(value, card.ord + 1) else value
+            }
+        }
+
     private companion object {
+        val TYPE_ANSWER = Regex("\\[\\[type:(.+?)]]")
         val ISOLATION_MARKS = Regex("[\u2066-\u2069]")
     }
 }
